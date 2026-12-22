@@ -30,6 +30,9 @@ public class SecurityConfig {
                         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authorizeHttpRequests(authorize -> authorize
                                         .requestMatchers("/health", "/api/auth/login").permitAll()
+                                        .requestMatchers("/api/platform/**").hasRole("PLATFORM_ADMIN")
+                                        .requestMatchers("/api/tenant/**").hasRole("TENANT_ADMIN")
+                                        .requestMatchers("/api/gateway/**").hasRole("GATEWAY_ADMIN")
                                         .anyRequest().authenticated()
                                 )
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt ->
