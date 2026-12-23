@@ -6,6 +6,7 @@ import in.gatekeeper.management.dto.RequestDto.RouteStatusRequest;
 import in.gatekeeper.management.dto.ResponseDto.RouteResponse;
 import in.gatekeeper.management.entity.ApiRoute;
 import in.gatekeeper.management.entity.Organization;
+import in.gatekeeper.management.entity.OrganizationStatus;
 import in.gatekeeper.management.entity.RouteHeaderRule;
 import in.gatekeeper.management.exception.ApiException;
 import in.gatekeeper.management.repository.ApiRouteRepository;
@@ -215,6 +216,15 @@ public class RouteService {
             response.add(RouteResponse.from(route));
         }
         return response;
+    }
+
+    //GAETWAY METHODS
+
+    @Transactional(readOnly = true)
+    public List<RouteResponse> findAllActiveForGateway(){
+        return toResponses(
+                apiRouteRepository.findAllByActiveTrueAndOrganizationStatus(OrganizationStatus.ACTIVE)
+        );
     }
 
 
