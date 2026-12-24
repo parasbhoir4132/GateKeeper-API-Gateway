@@ -25,21 +25,23 @@ import java.util.Collections;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
-        httpSecurity.csrf(csrf -> csrf.disable())
-                        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                                .authorizeHttpRequests(authorize -> authorize
-                                        .requestMatchers("/health", "/api/auth/login").permitAll()
-                                        .requestMatchers("/api/platform/**").hasRole("PLATFORM_ADMIN")
-                                        .requestMatchers("/api/tenant/**").hasRole("TENANT_ADMIN")
-                                        .requestMatchers("/api/gateway/**").hasRole("GATEWAY_ADMIN")
-                                        .anyRequest().authenticated()
-                                )
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/", "/index.html", "/styles.css", "/app.js", "/favicon.ico",
+                                "/health", "/api/auth/login").permitAll()
+                        .requestMatchers("/api/platform/**").hasRole("PLATFORM_ADMIN")
+                        .requestMatchers("/api/tenant/**").hasRole("TENANT_ADMIN")
+                        .requestMatchers("/api/gateway/**").hasRole("GATEWAY_SERVICE")
+                        .anyRequest().authenticated()
+                )
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(jwt ->
-                jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+                        jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
 
-        return httpSecurity.build();
+        return http.build();
     }
+
 
     @Bean
     public PasswordEncoder passwordEncoder(){
